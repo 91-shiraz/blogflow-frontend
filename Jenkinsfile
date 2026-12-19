@@ -33,7 +33,7 @@ pipeline {
                         test -n "$FRONTEND_SSH_TARGET"
                         test -n "$APP_BACKEND_PRIVATE_IP"
                         sed "s/BACKEND_HOST/${APP_BACKEND_PRIVATE_IP}/g" nginx.conf > blogflow.conf
-                        scp blogflow.conf "$FRONTEND_SSH_TARGET:/tmp/blogflow.conf"
+                        scp -o StrictHostKeyChecking=no blogflow.conf "$FRONTEND_SSH_TARGET:/tmp/blogflow.conf"
                         ssh -o StrictHostKeyChecking=no "$FRONTEND_SSH_TARGET" \
                           "sudo install -m 0644 /tmp/blogflow.conf /etc/nginx/conf.d/blogflow.conf &&
                            sudo nginx -t && sudo systemctl reload nginx"
