@@ -16,9 +16,10 @@ This adaptation should be confirmed with the instructor.
 
 Configure these in the Jenkins job or credentials bindings; do not store values in Git:
 
-- `FRONTEND_HOST`
+- `FRONTEND_SSH_TARGET`
 - `FRONTEND_URL`
 - `APP_BACKEND_PRIVATE_IP`
+- Jenkins SSH credential ID `frontend-ssh-credential`
 
 ## Deploy
 

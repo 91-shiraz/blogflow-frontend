@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+    parameters {
+        string(name: 'FRONTEND_SSH_TARGET', defaultValue: '', description: 'Frontend SSH target, for example ubuntu@10.0.0.10')
+        string(name: 'FRONTEND_URL', defaultValue: '', description: 'Frontend public URL')
+        string(name: 'APP_BACKEND_PRIVATE_IP', defaultValue: '', description: 'Backend private IP')
+    }
+
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -24,10 +30,14 @@ pipeline {
             steps {
                 sshagent(credentials: ['frontend-ssh-credential']) {
                     sh '''
-                        scp nginx.conf "$FRONTEND_HOST:/tmp/blogflow.conf"
-                        ssh -o StrictHostKeyChecking=no "$FRONTEND_HOST" \
-                          "sudo sed 's/BACKEND_HOST/'\"$APP_BACKEND_PRIVATE_IP\"'/g' /tmp/blogflow.conf | sudo tee /etc/nginx/conf.d/blogflow.conf >/dev/null &&
+                        test -n "$FRONTEND_SSH_TARGET"
+                        test -n "$APP_BACKEND_PRIVATE_IP"
+                        sed "s/BACKEND_HOST/${APP_BACKEND_PRIVATE_IP}/g" nginx.conf > blogflow.conf
+                        scp blogflow.conf "$FRONTEND_SSH_TARGET:/tmp/blogflow.conf"
+                        ssh -o StrictHostKeyChecking=no "$FRONTEND_SSH_TARGET" \
+                          "sudo install -m 0644 /tmp/blogflow.conf /etc/nginx/conf.d/blogflow.conf &&
                            sudo nginx -t && sudo systemctl reload nginx"
+                        rm -f blogflow.conf
                     '''
                 }
             }
@@ -35,7 +45,7 @@ pipeline {
 
         stage('Smoke test') {
             steps {
-                sh 'curl --fail --show-error --silent "$FRONTEND_URL"'
+                sh 'test -n "$FRONTEND_URL"; curl --fail --show-error --silent "$FRONTEND_URL"'
             }
         }
     }
