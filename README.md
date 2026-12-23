@@ -6,6 +6,17 @@ Nginx configuration repository for the BlogFlow public entry point.
 
 BlogFlow is deployed as a Laravel monolith. This repository provides the frontend EC2 reverse-proxy configuration that forwards public HTTP traffic to the backend application service.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User / Browser] -->|HTTP :80| N[Nginx
+Frontend EC2]
+    N -->|proxy_pass :8000| A[Laravel App
+Backend EC2]
+    A --> D[(RDS MySQL)]
+```
+
 ## Contents
 
 - `nginx.conf` - Nginx site configuration template
