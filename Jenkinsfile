@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'FRONTEND_SSH_TARGET', defaultValue: 'ubuntu@13.212.218.156', description: 'Frontend SSH target')
-        string(name: 'FRONTEND_URL', defaultValue: 'http://13.212.218.156', description: 'Frontend public URL')
+        string(name: 'FRONTEND_SSH_TARGET', defaultValue: 'ubuntu@13.212.74.164', description: 'Frontend SSH target')
+        string(name: 'FRONTEND_URL', defaultValue: 'http://13.212.74.164', description: 'Frontend public URL')
         string(name: 'APP_BACKEND_PRIVATE_IP', defaultValue: '10.0.2.125', description: 'Backend private IP')
     }
 
