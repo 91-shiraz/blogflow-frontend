@@ -1,33 +1,39 @@
-# BlogFlow frontend (Nginx reverse proxy)
+# BlogFlow Frontend Gateway
 
-This repository is the deployment/configuration repository for the public-facing frontend EC2.
+Nginx configuration repository for the BlogFlow public entry point.
 
-Because BlogFlow is a Laravel Blade monolith, it does not contain an independent SPA/API frontend.
-The frontend EC2 runs Nginx and proxies requests to the Laravel application on the backend EC2.
-This adaptation should be confirmed with the instructor.
+## Overview
 
-## Prerequisites
+BlogFlow is deployed as a Laravel monolith. This repository provides the frontend EC2 reverse-proxy configuration that forwards public HTTP traffic to the backend application service.
 
-- Nginx installed on the frontend EC2
-- Network access from frontend to backend
-- Jenkins SSH credentials
+## Contents
 
-## Jenkins environment variables
+- `nginx.conf` - Nginx site configuration template
+- `Jenkinsfile` - CI/CD pipeline for validation and deployment
 
-Configure these in the Jenkins job or credentials bindings; do not store values in Git:
+## Configuration
 
-- `FRONTEND_SSH_TARGET`
-- `FRONTEND_URL`
-- `APP_BACKEND_PRIVATE_IP`
-- Jenkins SSH credential ID `frontend-ssh-credential`
+The deployment pipeline replaces the `BACKEND_HOST` placeholder in `nginx.conf` with the backend private address and installs the rendered config on the frontend host.
 
-## Deploy
+Required deployment inputs (provided via Jenkins job parameters/credentials):
 
-The Jenkinsfile replaces `BACKEND_HOST` in `nginx.conf`, installs the result in
-`/etc/nginx/conf.d/blogflow.conf`, validates Nginx, and reloads the service.
+- Frontend SSH target
+- Frontend public URL
+- Backend private IP
+- SSH credential for deployment
 
-## Smoke test
+## Deployment
+
+The Jenkins pipeline:
+
+1. Checks out the repository
+2. Validates the Nginx configuration template
+3. Renders and installs the site config on the frontend host
+4. Validates and reloads Nginx
+5. Runs an HTTP smoke test against the frontend URL
+
+## Smoke Test
 
 ```bash
-curl --fail http://<frontend-public-ip>
+curl --fail http://<frontend-public-url>
 ```
